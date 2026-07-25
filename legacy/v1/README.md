@@ -30,3 +30,15 @@ streamlit run legacy/v1/dashboard/app.py
 ```
 
 The archived dashboard depends on the root-level V1 modules and runtime data paths. It is excluded from the hardened V2 production container.
+
+## Preserved V1 runtime components
+
+For backward compatibility, some V1 runtime components remain in their original repository locations:
+
+- `src/main.py` — V1 CloudTrail pipeline entry point
+- `src/ingestion_config.py` — V1 ingestion configuration loader
+- `config/ingestion_config.json` — V1 sample CloudTrail configuration
+- `data/raw/sample_cloudtrail.json` — V1 sanitized sample telemetry
+- `tests/test_soc_engine.py` — V1 pipeline compatibility tests
+
+These files are not used by the primary V2 FastAPI and multi-source Copilot workflow. Relocating the complete V1 runtime would require a separate compatibility refactor.
