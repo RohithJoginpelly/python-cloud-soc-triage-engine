@@ -30,7 +30,7 @@ def test_readme_describes_current_test_total_and_dashboard():
         "authenticated, role-based FastAPI dashboard"
         in readme
     )
-    assert "## Version 2.0 Release" in readme
+    assert "## Current Release — v2.0.1" in readme
 
 
 def test_demo_walkthrough_uses_verified_v2_workflow():

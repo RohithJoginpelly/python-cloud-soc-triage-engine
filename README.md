@@ -227,47 +227,49 @@ Each report includes:
 ## Project Structure
 
 ```text
-dashboard/
-  app.py
+.github/workflows/
+  test.yml                         # CI validation
 
 data/
-  alerts/
-  context/
-  incidents/
-  raw/
+  test_events/                     # Sanitized Snort and Wazuh demo telemetry
+  cases/                           # Runtime SQLite case storage
+  normalized/                      # Normalized event output
+  vulnerabilities/                 # Vulnerability-enrichment data
 
-playbooks/
-  access_key_created.md
-  cloudtrail_tampering.md
-  failed_login_success.md
-  iam_privilege_escalation.md
-  public_s3_exposure.md
-  root_account_usage.md
-  security_group_open_to_internet.md
+deploy/
+  run-production-container.sh      # Hardened production launcher
 
-reports/
-  generated/
-  incident_report_template.md
+docs/
+  demo_walkthrough.md              # Verified end-to-end V2 demo
+  CONFIGURATION.md                 # Runtime settings
+  DEPLOYMENT.md                    # Container deployment
+  OPERATIONS.md                    # Health, readiness, and metrics
+  RELEASE_NOTES_V2.md              # v2 release notes
+  images/                          # Portfolio screenshots
 
-screenshots/
-  dashboard.png
+playbooks/                         # SOC investigation and response guidance
 
 src/
-  correlation.py
-  database.py
-  detections.py
-  enrichment.py
-  incident_queue.py
-  local_enrichment.py
-  main.py
-  mitre_mapping.py
-  parser.py
-  report_generator.py
-  severity.py
+  api/                             # FastAPI app, dashboard, security, health, metrics
+  cases/                           # Persistent case models and SQLite store
+  copilot/                         # Prompting, providers, validation, and service layer
+  correlation_engine/              # Cross-source SSH correlation
+  identity/                        # Analyst accounts, RBAC, passwords, and sessions
+  ingestion/                       # Snort and Wazuh loaders
+  mitre/                           # MITRE ATT&CK models and mappings
+  normalization/                   # CloudTrail, Snort, and Wazuh normalization
+  orchestration/                   # End-to-end SOC pipeline
+  risk/                            # Deterministic risk scoring
+  storage/                         # Normalized-event persistence
+  triage/                          # Evidence-backed triage packet construction
+  v2_cli.py                        # V2 command-line entry point
 
-tests/
-  test_soc_engine.py
+tests/                             # 413 automated tests across platform components
 ```
+
+The repository also retains selected root-level V1 modules and the legacy
+`dashboard/` directory for historical compatibility. The primary release is
+the V2 FastAPI platform under `src/api/`.
 
 ## Run Locally
 
@@ -281,22 +283,63 @@ source venv/bin/activate
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-Run the SOC engine:
+Create a disposable cross-source demo case:
 
 ```bash
-python src/main.py
+rm -f /tmp/ai-soc-v2-demo.db
+
+python -m src.v2_cli \
+  run-ssh-case \
+  --snort data/test_events/sample_snort_ssh_recon.json \
+  --wazuh data/test_events/sample_wazuh_ssh_compromise.json \
+  --database /tmp/ai-soc-v2-demo.db \
+  --provider fallback
 ```
 
-Generate incident reports:
+Create an administrator account:
 
 ```bash
-PYTHONPATH=src python src/report_generator.py
+python -m src.identity.cli \
+  --database /tmp/ai-soc-v2-demo.db \
+  create \
+  --email analyst@example.com \
+  --name "SOC Administrator" \
+  --role admin
 ```
 
-Start the dashboard:
+Configure temporary local settings:
+
+```bash
+export SOC_API_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+export SOC_SESSION_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+export SOC_CASE_DATABASE=/tmp/ai-soc-v2-demo.db
+export SOC_INPUT_ROOT=data/test_events
+export SOC_DEPLOYMENT_MODE=development
+export SOC_SESSION_HTTPS_ONLY=false
+export SOC_ENABLE_HSTS=false
+export SOC_LOG_FORMAT=text
+export SOC_LOG_LEVEL=INFO
+```
+
+Start the FastAPI application:
+
+```bash
+python -m uvicorn src.api.main:app \
+  --host 127.0.0.1 \
+  --port 8000
+```
+
+Open the analyst dashboard:
+
+```text
+http://127.0.0.1:8000/dashboard
+```
+
+For the complete demonstration and cleanup workflow, see
+[`docs/demo_walkthrough.md`](docs/demo_walkthrough.md).
 
 ## Run the V2 API with Docker
 
@@ -406,112 +449,42 @@ No paid cloud services are required.
 
 The sample CloudTrail-style logs allow the full detection, triage, reporting, and dashboard workflow to run locally.
 
-## Version 2.0 Release
+## Current Release — v2.0.1
 
-Version 2 transforms the original CloudTrail triage engine into a multi-source, evidence-grounded AI SOC Copilot with an authenticated FastAPI analyst dashboard, deterministic correlation and risk scoring, MITRE ATT&CK mapping, Copilot-assisted investigation, persistent case management, audit trails, role-based access control, operational observability, and hardened container deployment.
+AI SOC Copilot `v2.0.1` is the current stable release. It includes multi-source
+telemetry processing, deterministic correlation and risk scoring, MITRE ATT&CK
+mapping, evidence-grounded Copilot assistance, authenticated analyst workflows,
+append-only auditing, operational observability, and hardened container
+deployment.
+
+- Release notes: [`docs/RELEASE_NOTES_V2.md`](docs/RELEASE_NOTES_V2.md)
+- Reproducible demo: [`docs/demo_walkthrough.md`](docs/demo_walkthrough.md)
+- Deployment guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
+
+## Legacy V1 Compatibility
+
+The repository preserves selected V1 CloudTrail detection, reporting,
+notification, and Streamlit components for historical compatibility. The
+primary maintained platform is the modular V2 implementation under `src/api/`,
+`src/correlation_engine/`, `src/copilot/`, `src/identity/`, and the other V2
+packages documented above.
 
 ## Future Improvements
 
-* Optional AWS CloudTrail Event History collector
-* Optional S3 CloudTrail log collector
-* YAML-based detection rules
-* Additional cloud attack-chain detections
-* More local enrichment sources
-* Export reports as PDF
-* Add authentication to the dashboard
-* Add Slack or email notification simulation
-* Add severity trend charts
+- OpenVAS vulnerability enrichment and asset-to-finding correlation
+- Shared PostgreSQL and Redis services for horizontal scaling
+- Enterprise SSO and MFA
+- External SIEM forwarding and OpenTelemetry export
+- Additional telemetry connectors and correlation rules
+- Formal Copilot accuracy and unsupported-claim evaluation
+- Kubernetes deployment and disaster-recovery workflows
+- PDF/JSON case export and richer analyst visualizations
 
+## Documentation
 
-
-
-## Recent Updates
-
-The project was recently extended with optional AWS ingestion and improved SOC triage features.
-
-Completed additions:
-
-- Optional AWS CloudTrail Event History collector
-- Ingestion configuration using config/ingestion_config.json
-- Source tagging for alerts and incidents
-- Legacy V1 ingestion status tracking preserved for historical compatibility
-- Rule-based analyst summaries for each incident
-
-New files added:
-
-- src/aws_event_history_collector.py
-- src/ingestion_config.py
-- src/alert_summary.py
-- config/ingestion_config.json
-
-The AWS collector is optional. The project still runs fully offline by default using sample CloudTrail-style logs. When AWS logs are collected, the same detection, enrichment, MITRE mapping, reporting, and dashboard workflow can process the AWS-collected file.
-
-Example AWS-collected input command:
-
-SOC_INPUT_FILE=data/raw/aws_cloudtrail_event_history.json python src/main.py
-
-
-
-## Local Alert Notification Outbox
-
-The project includes a local alert notification outbox that simulates SOC email notifications without requiring real email credentials.
-
-When the detection engine generates High or Critical alerts, the notification service creates simulated email-style alerts and stores them locally.
-
-Generated notification outputs:
-
-- data/notifications/notification_outbox.json
-- data/notifications/email_outbox.txt
-
-The notification outbox includes:
-
-- Notification ID
-- Alert severity
-- Rule ID
-- Alert title
-- Risk score
-- User
-- Source IP
-- MITRE technique
-- Analyst summary
-- Recommended analyst action
-
-The repository retains the local notification outbox for safe offline demonstrations without requiring live email credentials.
-
-This feature demonstrates SOC alerting workflow design while keeping the project safe for GitHub. Real email sending is intentionally not enabled by default, so no passwords, API keys, or SMTP credentials are required.
-
-
-
-## Notification Priority Logic
-
-The local notification outbox uses priority-based alert routing:
-
-- Critical alerts generate P1 immediate notifications
-- High alerts generate P2 normal notifications
-- Medium alerts do not generate notifications
-
-Notification subjects include both priority and severity, for example:
-
-- [P1][Critical] Cloud SOC Alert - Root account console login detected
-- [P2][High] Cloud SOC Alert - Possible public S3 bucket exposure
-
-This simulates a realistic SOC notification workflow where only high-priority security events are escalated into the alert outbox.
-
-
-## Real AWS CloudTrail Event History Demo
-
-This project has been tested with both local sample CloudTrail logs and real AWS CloudTrail Event History logs collected from an AWS account.
-
-For safety, the raw AWS export is not committed because it may contain account IDs, ARNs, usernames, IP addresses, request IDs, and access key identifiers. Instead, the repository includes a sanitized real AWS sample:
-
-    data/raw/aws_cloudtrail_real_sanitized_sample.json
-
-Run the engine against the sanitized real AWS sample:
-
-    SOC_SOURCE_MODE=aws_event_history \
-    SOC_SOURCE_NAME=aws_cloudtrail_real_sanitized_sample \
-    SOC_ENVIRONMENT=aws_lab_sanitized \
-    SOC_INPUT_FILE=data/raw/aws_cloudtrail_real_sanitized_sample.json \
-    python src/main.py
-
-The sanitized sample includes real-world AWS management event types such as IAM access key creation and IAM policy attachment activity, with sensitive account-specific values replaced by safe demo values.
+- [`docs/demo_walkthrough.md`](docs/demo_walkthrough.md) — end-to-end local demo
+- [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md) — runtime settings
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — hardened container deployment
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md) — health, readiness, and metrics
+- [`docs/V2_ROADMAP.md`](docs/V2_ROADMAP.md) — architecture and roadmap
+- [`docs/RELEASE_NOTES_V2.md`](docs/RELEASE_NOTES_V2.md) — release details
