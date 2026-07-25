@@ -1,66 +1,97 @@
-# Cloud SOC Triage Engine
+# AI SOC Copilot
 
 [![SOC Pipeline Validation](https://github.com/RohithJoginpelly/python-cloud-soc-triage-engine/actions/workflows/test.yml/badge.svg)](https://github.com/RohithJoginpelly/python-cloud-soc-triage-engine/actions/workflows/test.yml)
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
-![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-red)
+![FastAPI](https://img.shields.io/badge/Dashboard-FastAPI-009688)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-lightgrey)
-![Docker](https://img.shields.io/badge/Docker-Supported-blue)
-![Tests](https://img.shields.io/badge/Tests-9%20Passing-brightgreen)
-![Status](https://img.shields.io/badge/Status-Portfolio%20Ready-success)
+![Docker](https://img.shields.io/badge/Docker-Hardened-blue)
+![Tests](https://img.shields.io/badge/Tests-413%20Passing-brightgreen)
+![Release](https://img.shields.io/badge/Release-v2.0.1-success)
 
 ## Overview
 
-Python Cloud SOC Triage Engine is an offline-first cloud security detection and triage platform built for SOC analyst portfolio demonstration.
+AI SOC Copilot is a multi-source, evidence-grounded security investigation platform built for blue-team and SOC analyst workflows.
 
-The project simulates a realistic cloud security workflow: it ingests AWS CloudTrail-style logs, detects suspicious behavior, enriches alerts with local context, correlates related activity into incidents, maps detections to MITRE ATT&CK, prioritizes notifications, supports analyst case management, and generates incident reports.
+The platform ingests and normalizes AWS CloudTrail, Wazuh, and Snort telemetry; correlates related activity; calculates deterministic risk; maps findings to MITRE ATT&CK; generates validated Copilot assistance; and stores investigations in a secure case-management workflow.
 
-The main version runs fully offline with sample telemetry, so recruiters and reviewers can run the project without an AWS account. Optional AWS CloudTrail Event History ingestion is also supported for users who want to test with real AWS account activity.
+The project runs locally with sanitized sample telemetry and a deterministic fallback Copilot provider, so reviewers can reproduce the complete workflow without an AWS account, paid service, or external AI credentials.
 
 ## Project Impact
 
-| Capability | Current Result |
+| Capability | Verified result |
 |---|---|
-| CloudTrail-style events processed | 10 sample events |
-| Rule-based detections | 7 alerts |
-| Correlation detections | 1 compromise-chain alert |
-| Total incidents generated | 8 incidents |
-| MITRE ATT&CK mapped detections | 8 mapped alerts |
-| Analyst reports generated | 8 markdown reports |
-| Automated tests | 9 passing tests |
-| Notification routing | Critical = P1, High = P2, Medium = no notification |
-| Runtime model | Offline by default, optional AWS ingestion |
+| Telemetry sources | AWS CloudTrail, Wazuh, and Snort |
+| Multi-source demo events | 5 normalized events |
+| Cross-source correlation | 1 SSH compromise finding |
+| Risk prioritization | P1 critical, 100/100 |
+| MITRE ATT&CK coverage | T1595, T1110.001, and T1078 |
+| Persistent case workflow | Status, assignment, notes, and audit trail |
+| Copilot behavior | Evidence-grounded output with explicit uncertainty |
+| Automated tests | 413 passing tests |
+| Deployment | Hardened non-root Docker container |
+| Runtime model | Offline fallback by default; optional external provider |
 
 ## SOC Workflow
 
-The project follows a practical SOC triage story:
-
-1. Ingest CloudTrail-style logs.
-2. Normalize events with a Python parser.
-3. Detect suspicious IAM, root, S3, CloudTrail, and network activity.
-4. Correlate related events into a possible cloud account compromise chain.
-5. Score severity and risk.
-6. Map detections to MITRE ATT&CK.
-7. Enrich alerts with local user and IP context.
-8. Store incidents in SQLite.
-9. Prioritize P1/P2 notifications.
-10. Investigate incidents in the authenticated FastAPI analyst dashboard.
-11. Generate markdown incident reports.
+1. Ingest CloudTrail, Wazuh, and Snort telemetry.
+2. Validate and normalize events into a common schema.
+3. Correlate related endpoint, authentication, and network activity.
+4. Calculate deterministic severity and risk.
+5. Map evidence to MITRE ATT&CK techniques.
+6. Build an evidence-backed triage packet.
+7. Generate validated Copilot summaries, investigation steps, and draft notes.
+8. Store the incident in SQLite with append-only audit history.
+9. Authenticate analysts and enforce role-based access.
+10. Assign, investigate, update, resolve, and close cases through the FastAPI dashboard.
 
 ## Why This Project Stands Out
 
-This is not only a log parser. It models an end-to-end SOC workflow.
+This project goes beyond alert generation. It demonstrates how a SOC platform can connect detection engineering, cross-source correlation, explainable risk scoring, MITRE ATT&CK, AI safety, analyst workflows, auditability, API security, automated testing, and hardened deployment in one reproducible system.
 
-The project includes detection logic, enrichment, correlation, case management, reporting, Docker support, tests, optional AWS ingestion, analyst summaries, and notification routing. It is designed to be easy to run locally while still showing realistic cloud security engineering and analyst skills.
+The Copilot does not automatically contain threats or treat untrusted log content as instructions. Analysts remain responsible for validation and response decisions.
 
+## Platform Screenshots
 
-## Dashboard Screenshot
+### Security Case Queue
 
-![Cloud SOC Triage Dashboard](screenshots/dashboard.png)
+![AI SOC Copilot security case queue](docs/images/case-queue.png)
+
+### Correlated Incident and MITRE ATT&CK Mapping
+
+![Correlated SSH incident and MITRE ATT&CK mapping](docs/images/incident-mitre.png)
+
+### Evidence-Grounded Copilot Assessment
+
+![Evidence-grounded Copilot assessment](docs/images/copilot-assessment.png)
+
+### Append-Only Audit Timeline
+
+![SOC case audit timeline](docs/images/audit-timeline.png)
 
 ## Architecture
 
-CloudTrail-style logs are processed through a Python parser, detection rules, correlation engine, severity scoring, MITRE ATT&CK mapping, local enrichment, SQLite case database, Streamlit dashboard, and generated incident reports.
+```text
+CloudTrail, Wazuh, and Snort telemetry
+                 |
+                 v
+Input validation and normalization
+                 |
+                 v
+Cross-source correlation
+                 |
+                 v
+Deterministic risk scoring and MITRE ATT&CK mapping
+                 |
+                 v
+Evidence-grounded Copilot assistance
+                 |
+                 v
+Persistent SOC case management and audit trail
+                 |
+                 v
+Authenticated FastAPI analyst dashboard
+```
 
 ## Key Features
 
