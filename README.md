@@ -247,6 +247,11 @@ docs/
   RELEASE_NOTES_V2.md              # v2 release notes
   images/                          # Portfolio screenshots
 
+legacy/
+  v1/
+    dashboard/                     # Archived V1 Streamlit dashboard
+    screenshots/                   # Archived V1 Cloud SOC screenshots
+
 playbooks/                         # SOC investigation and response guidance
 
 src/
@@ -464,7 +469,7 @@ deployment.
 ## Legacy V1 Compatibility
 
 The repository preserves selected V1 CloudTrail detection, reporting,
-notification, and Streamlit components for historical compatibility. The
+notification, and Streamlit components under `legacy/v1/` for historical compatibility. The
 primary maintained platform is the modular V2 implementation under `src/api/`,
 `src/correlation_engine/`, `src/copilot/`, `src/identity/`, and the other V2
 packages documented above.

@@ -18,3 +18,4 @@ __pycache__/
 tests/
 docs/
 reports/*
+legacy/
