@@ -42,3 +42,10 @@ For backward compatibility, some V1 runtime components remain in their original 
 - `tests/test_soc_engine.py` — V1 pipeline compatibility tests
 
 These files are not used by the primary V2 FastAPI and multi-source Copilot workflow. Relocating the complete V1 runtime would require a separate compatibility refactor.
+
+## Additional archived V1 assets
+
+- `data/raw/aws_cloudtrail_real_sanitized_sample.json` - sanitized four-event AWS CloudTrail sample retained from the V1 demo
+- `reports/incident_report_template.md` - original manually authored V1 incident-report example
+
+These files are retained for historical context. They are not used by the primary V2 runtime, the V2 demo, or the current CI pipeline.
