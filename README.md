@@ -69,6 +69,14 @@ The Copilot does not automatically contain threats or treat untrusted log conten
 
 ![SOC case audit timeline](docs/images/audit-timeline.png)
 
+## Demo Video
+
+Watch the complete AI SOC Copilot V2 demonstration:
+
+[View the AI SOC Copilot v2.0.1 demo](https://github.com/RohithJoginpelly/ai-soc-copilot/releases/tag/v2.0.1)
+
+The demonstration covers multi-source event correlation, deterministic risk scoring, MITRE ATT&CK mapping, evidence-grounded Copilot assistance, case management, and audit history.
+
 ## Architecture
 
 ```text
