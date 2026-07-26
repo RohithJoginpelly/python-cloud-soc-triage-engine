@@ -16,3 +16,9 @@ data/cases/*.db-*
 !.env.production.example
 data/incidents/*.db
 data/incidents/*.db-*
+
+# Generated SOC runtime outputs
+data/alerts/*.csv
+!data/alerts/.gitkeep
+reports/generated/*.md
+!reports/generated/.gitkeep

@@ -207,9 +207,13 @@ Supported case statuses:
 
 The project generates markdown incident reports for each case.
 
-Generated reports are stored in:
+Generated reports are written at runtime to:
 
-`reports/generated/`
+```text
+reports/generated/
+```
+
+Generated reports are excluded from Git; the directory is retained with a `.gitkeep` placeholder.
 
 Each report includes:
 
@@ -234,6 +238,7 @@ data/
   test_events/                     # Sanitized Snort and Wazuh demo telemetry
   cases/                           # Runtime SQLite case storage
   normalized/                      # Normalized event output
+  alerts/                          # Runtime-generated alert queue (Git-ignored)
   vulnerabilities/                 # Vulnerability-enrichment data
 
 deploy/
@@ -250,6 +255,8 @@ docs/
 legacy/
   v1/
     dashboard/                     # Archived V1 Streamlit dashboard
+    data/raw/                      # Archived sanitized AWS CloudTrail sample
+    reports/                       # Archived V1 report example
     screenshots/                   # Archived V1 Cloud SOC screenshots
 
 playbooks/                         # SOC investigation and response guidance
