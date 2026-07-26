@@ -3,22 +3,9 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
-.streamlit/
-data/ingestion/ingestion_status.json
-data/notifications/
-data/raw/aws_cloudtrail_event_history.json
 .pytest_cache/
 data/normalized/*.jsonl
 data/cases/*.db
 data/cases/*.db-*
 .env.*
-!.env.example
 !.env.production.example
-data/incidents/*.db
-data/incidents/*.db-*
-
-# Generated SOC runtime outputs
-data/alerts/*.csv
-!data/alerts/.gitkeep
-reports/generated/*.md
-!reports/generated/.gitkeep

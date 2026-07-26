@@ -25,7 +25,7 @@ def test_api_version_is_v2_release():
 def test_readme_describes_current_test_total_and_dashboard():
     readme = read_text("README.md")
 
-    assert "413 passed" in readme
+    assert "404 V2 automated tests" in readme
     assert (
         "authenticated, role-based FastAPI dashboard"
         in readme
@@ -60,19 +60,19 @@ def test_release_notes_and_roadmap_status_exist():
     roadmap = read_text("docs/V2_ROADMAP.md")
 
     assert "AI SOC Copilot v2.0.0" in release_notes
-    assert "413 automated tests" in release_notes
+    assert "413 automated tests at release time" in release_notes
     assert "Release status:" in roadmap
     assert "`v2.0.0`" in roadmap
 
 
-def test_runtime_incident_database_is_ignored():
+def test_runtime_case_database_is_ignored():
     gitignore = read_text(".gitignore")
 
-    assert "data/incidents/*.db" in gitignore
-    assert "data/incidents/*.db-*" in gitignore
+    assert "data/cases/*.db" in gitignore
+    assert "data/cases/*.db-*" in gitignore
     assert (
         PROJECT_ROOT
         / "data"
-        / "incidents"
+        / "cases"
         / ".gitkeep"
     ).is_file()

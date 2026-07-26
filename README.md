@@ -6,7 +6,7 @@
 ![FastAPI](https://img.shields.io/badge/Dashboard-FastAPI-009688)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-lightgrey)
 ![Docker](https://img.shields.io/badge/Docker-Hardened-blue)
-![Tests](https://img.shields.io/badge/Tests-413%20Passing-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-400%2B%20V2%20Tests-brightgreen)
 ![Release](https://img.shields.io/badge/Release-v2.0.1-success)
 
 ## Overview
@@ -28,7 +28,7 @@ The project runs locally with sanitized sample telemetry and a deterministic fal
 | MITRE ATT&CK coverage | T1595, T1110.001, and T1078 |
 | Persistent case workflow | Status, assignment, notes, and audit trail |
 | Copilot behavior | Evidence-grounded output with explicit uncertainty |
-| Automated tests | 413 passing tests |
+| Automated tests | 404 V2 automated tests |
 | Deployment | Hardened non-root Docker container |
 | Runtime model | Offline fallback by default; optional external provider |
 
@@ -103,85 +103,45 @@ Authenticated FastAPI analyst dashboard
 
 ## Key Features
 
-* Parses AWS CloudTrail-style JSON logs
-* Detects suspicious IAM, root, S3, CloudTrail, and security group activity
-* Detects multi-step cloud compromise behavior using correlation logic
-* Maps detections to MITRE ATT&CK tactics and techniques
-* Adds local enrichment from user and IP context files
-* Assigns severity and risk scores
-* Stores incidents in a local SQLite case database
-* Provides an authenticated, role-based FastAPI dashboard for SOC triage
-* Supports analyst case status updates and notes
-* Generates markdown incident reports
-* Includes SOC playbooks
-* Includes automated pytest coverage
-* Supports Docker-based local execution
-* Runs fully offline with no cloud cost
+- Provides an authenticated, role-based FastAPI dashboard for SOC triage.
 
-## Detection Coverage
+* Normalizes AWS CloudTrail, Wazuh, and Snort telemetry into a common event schema
+* Preserves original telemetry for evidence review
+* Correlates related network and authentication activity across sources
+* Calculates deterministic severity, priority, and risk
+* Maps correlated evidence to MITRE ATT&CK
+* Generates evidence-grounded Copilot summaries, hypotheses, investigation steps, and draft notes
+* Uses an offline deterministic fallback provider by default
+* Stores investigations in SQLite with append-only audit history
+* Provides authenticated analyst, senior analyst, and administrator workflows
+* Enforces password security, login lockout, session revocation, RBAC, and CSRF protection
+* Includes request limits, rate limiting, trusted-proxy handling, safe errors, and security headers
+* Exposes liveness, readiness, metrics, and safe configuration endpoints
+* Supports hardened non-root Docker deployment
 
-| Rule ID      | Detection                                  | Severity |
-| ------------ | ------------------------------------------ | -------- |
-| AWS-AUTH-001 | Multiple failed logins followed by success | High     |
-| AWS-IAM-001  | New IAM access key created                 | Medium   |
-| AWS-IAM-002  | Possible IAM privilege escalation          | High     |
-| AWS-LOG-001  | CloudTrail logging modified or disabled    | Critical |
-| AWS-ROOT-001 | Root account console login detected        | Critical |
-| AWS-S3-001   | Possible public S3 bucket exposure         | High     |
-| AWS-NET-001  | Security group opened to the internet      | High     |
-| AWS-CORR-001 | Possible cloud account compromise chain    | Critical |
+## Detection and Correlation Coverage
 
-## Correlation Detection
+The maintained V2 scenario correlates a five-event SSH compromise sequence across Snort and Wazuh telemetry:
 
-The project includes an advanced correlation rule that detects a possible cloud account compromise chain.
+1. Snort observes network reconnaissance against SSH.
+2. Wazuh records repeated authentication failures.
+3. Wazuh records a successful authentication.
+4. Related endpoint and authentication evidence is grouped into one investigation.
+5. Deterministic scoring creates a critical P1 case with a 100/100 risk score.
 
-Example attack chain:
-
-* Console login activity
-* Access key creation
-* IAM privilege change
-* CloudTrail logging modified
-
-When this sequence is detected within a short time window, the engine creates:
-
-AWS-CORR-001 Possible cloud account compromise chain
-
-This demonstrates detection logic beyond simple single-event matching.
+The correlation result retains every supporting event so analysts can validate the conclusion rather than relying only on a generated summary.
 
 ## MITRE ATT&CK Mapping
 
-| Rule ID      | MITRE Technique                           |
-| ------------ | ----------------------------------------- |
-| AWS-AUTH-001 | T1110 Brute Force                         |
-| AWS-IAM-001  | T1098 Account Manipulation                |
-| AWS-IAM-002  | T1098 Account Manipulation                |
-| AWS-LOG-001  | T1562.008 Disable or Modify Cloud Logs    |
-| AWS-ROOT-001 | T1078 Valid Accounts                      |
-| AWS-S3-001   | T1530 Data from Cloud Storage             |
-| AWS-NET-001  | T1578 Modify Cloud Compute Infrastructure |
-| AWS-CORR-001 | T1078 / T1098 / T1562.008                 |
+The verified cross-source SSH investigation maps its evidence to:
 
-## Local Enrichment
+| Technique | Name | Evidence context |
+|---|---|---|
+| T1595 | Active Scanning | Snort reconnaissance activity |
+| T1110.001 | Password Guessing | Repeated Wazuh authentication failures |
+| T1078 | Valid Accounts | Successful authentication following the failed attempts |
 
-The engine enriches alerts using local context files:
-
-* `data/context/known_ips.csv`
-* `data/context/users.csv`
-
-Enrichment fields include:
-
-* IP type
-* IP label
-* IP reputation
-* Business-hours context
-* Normal AWS region
-* Unusual region flag
-* User risk
-* Local risk notes
-
-Example:
-
-CloudTrail logging was modified by a critical user from a suspicious IP address.
+MITRE mappings are derived from deterministic correlation evidence and are displayed with the investigation for analyst review.
 
 ## Case Management Dashboard
 
@@ -211,43 +171,17 @@ Supported case statuses:
 * Closed
 * False Positive
 
-## Incident Reports
-
-The project generates markdown incident reports for each case.
-
-Generated reports are written at runtime to:
-
-```text
-reports/generated/
-```
-
-Generated reports are excluded from Git; the directory is retained with a `.gitkeep` placeholder.
-
-Each report includes:
-
-* Executive summary
-* Detection details
-* Entity context
-* Local enrichment
-* MITRE ATT&CK mapping
-* Evidence
-* Recommended analyst action
-* Analyst notes
-* Case timeline
-* Closure guidance
-
 ## Project Structure
 
 ```text
 .github/workflows/
-  test.yml                         # CI validation
+  test.yml                         # V2 tests and multi-source smoke validation
 
 data/
   test_events/                     # Sanitized Snort and Wazuh demo telemetry
   cases/                           # Runtime SQLite case storage
-  normalized/                      # Normalized event output
-  alerts/                          # Runtime-generated alert queue (Git-ignored)
-  vulnerabilities/                 # Vulnerability-enrichment data
+  normalized/                      # Runtime normalized-event output
+  vulnerabilities/                 # Future vulnerability-enrichment inputs
 
 deploy/
   run-production-container.sh      # Hardened production launcher
@@ -257,20 +191,13 @@ docs/
   CONFIGURATION.md                 # Runtime settings
   DEPLOYMENT.md                    # Container deployment
   OPERATIONS.md                    # Health, readiness, and metrics
-  RELEASE_NOTES_V2.md              # v2 release notes
-  images/                          # Portfolio screenshots
-
-legacy/
-  v1/
-    dashboard/                     # Archived V1 Streamlit dashboard
-    data/raw/                      # Archived sanitized AWS CloudTrail sample
-    reports/                       # Archived V1 report example
-    screenshots/                   # Archived V1 Cloud SOC screenshots
-
-playbooks/                         # SOC investigation and response guidance
+  RELEASE_NOTES_V2.md              # V2 release notes
+  V2_ROADMAP.md                    # Architecture and roadmap
+  images/                          # Current V2 portfolio screenshots
 
 src/
   api/                             # FastAPI app, dashboard, security, health, metrics
+  audit/                           # Audit interfaces
   cases/                           # Persistent case models and SQLite store
   copilot/                         # Prompting, providers, validation, and service layer
   correlation_engine/              # Cross-source SSH correlation
@@ -284,12 +211,8 @@ src/
   triage/                          # Evidence-backed triage packet construction
   v2_cli.py                        # V2 command-line entry point
 
-tests/                             # 413 automated tests across platform components
+tests/                             # 404 V2 automated tests
 ```
-
-The repository also retains selected root-level V1 modules and the legacy
-`dashboard/` directory for historical compatibility. The primary release is
-the V2 FastAPI platform under `src/api/`.
 
 ## Run Locally
 
@@ -401,73 +324,54 @@ See `docs/DEPLOYMENT.md` and `docs/CONFIGURATION.md` for production guidance.
 
 ## Run Tests
 
-Run the automated test suite:
+Run the maintained V2 automated test suite:
 
 ```bash
-python -m pytest -v
+python -m pytest -q
 ```
 
-Expected result:
+The repository contains 404 V2 automated tests covering ingestion, normalization, correlation, risk scoring, MITRE mapping, Copilot validation, case persistence, identity, RBAC, sessions, API security, observability, deployment artifacts, and the analyst dashboard.
 
-```text
-413 passed
+Run the deterministic multi-source smoke test:
+
+```bash
+rm -f /tmp/ai-soc-ci-demo.db
+
+python -m src.v2_cli \
+  run-ssh-case \
+  --snort data/test_events/sample_snort_ssh_recon.json \
+  --wazuh data/test_events/sample_wazuh_ssh_compromise.json \
+  --database /tmp/ai-soc-ci-demo.db \
+  --provider fallback
 ```
-
-The tests validate:
-
-* Parser loads CloudTrail-style events
-* Normalized events contain required fields
-* Detection rules generate expected alerts
-* Correlation engine generates compromise-chain alert
-* Full pipeline generates 8 alerts
-* MITRE mapping is added
-* Local enrichment is added
-* Correlation alert has critical risk score
-* Report generator creates markdown content
-
-## SOC Playbooks
-
-The project includes response playbooks for:
-
-* Multiple failed logins followed by success
-* New IAM access key creation
-* IAM privilege escalation
-* CloudTrail logging tampering
-* Root account usage
-* Public S3 bucket exposure
-* Security group opened to the internet
-
-Each playbook includes investigation steps, evidence to review, containment guidance, and closure criteria.
 
 ## Skills Demonstrated
 
-* AWS CloudTrail log analysis
-* Cloud security monitoring
-* IAM threat detection
-* Cloud misconfiguration detection
-* SOC alert triage
-* Detection engineering
-* Correlation logic
+* Multi-source SOC telemetry engineering
+* Security-event ingestion and normalization
+* Cross-source attack correlation
+* Deterministic risk and priority scoring
 * MITRE ATT&CK mapping
-* Local alert enrichment
-* Risk scoring
-* SQLite case management
-* Secure FastAPI analyst dashboard development
-* Incident response documentation
-* Python automation
-* Pytest validation
-* Docker packaging
-* Git and GitHub workflow
+* Evidence-grounded AI assistance
+* Prompt-injection-resistant Copilot design
+* Secure FastAPI application development
+* Analyst identity, RBAC, password, and session security
+* SQLite case management and append-only auditing
+* API security, request limiting, rate limiting, and safe error handling
+* Structured logging, health checks, readiness, and metrics
+* Pytest automation and GitHub Actions CI
+* Hardened non-root Docker deployment
+* Git and pull-request workflow
 
 ## Cost Design
 
-This project is intentionally designed to run offline.
+The maintained V2 platform is designed to run locally without paid infrastructure.
 
-No AWS account is required for the main version.
-
-No paid cloud services are required.
-
-The sample CloudTrail-style logs allow the full detection, triage, reporting, and dashboard workflow to run locally.
+* The deterministic fallback Copilot provider requires no external AI credentials.
+* Sanitized Snort and Wazuh fixtures reproduce the complete cross-source investigation.
+* CloudTrail normalization is covered by the V2 normalization layer and automated tests.
+* SQLite provides local case persistence for demonstrations and single-instance deployments.
+* An AWS account is not required for the verified demo.
 
 ## Current Release — v2.0.1
 
@@ -481,13 +385,13 @@ deployment.
 - Reproducible demo: [`docs/demo_walkthrough.md`](docs/demo_walkthrough.md)
 - Deployment guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
 
-## Legacy V1 Compatibility
+## Version History
 
-The repository preserves selected V1 CloudTrail detection, reporting,
-notification, and Streamlit components under `legacy/v1/` for historical compatibility. The
-primary maintained platform is the modular V2 implementation under `src/api/`,
-`src/correlation_engine/`, `src/copilot/`, `src/identity/`, and the other V2
-packages documented above.
+The maintained `main` branch contains only the V2 AI SOC Copilot platform. The original CloudTrail-only implementation remains available through Git history and the tag:
+
+```text
+v1.0-cloud-triage-engine
+```
 
 ## Future Improvements
 
