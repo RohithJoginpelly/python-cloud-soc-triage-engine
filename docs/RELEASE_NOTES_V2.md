@@ -34,7 +34,7 @@ Untrusted telemetry is treated as evidence, not instructions. Copilot output is 
 
 The release passed:
 
-- 413 automated tests
+- 413 automated tests at release time, including the V1 compatibility suite
 - Python bytecode compilation across `src` and `tests`
 - Python dependency integrity checks
 - Hardened container health checks
@@ -66,9 +66,9 @@ The deterministic offline demo uses:
 
 The verified demo produces five normalized events, one correlated finding, one saved SOC case, and append-only audit events without requiring an AWS account or external AI credentials.
 
-## Upgrade note
+## Repository maintenance note
 
-The tracked V1 runtime SQLite database was removed from Git. Existing local copies remain untouched and future runtime database files are ignored.
+The current `main` branch is V2-only. The original CloudTrail-only implementation remains available through Git history and the tag `v1.0-cloud-triage-engine`.
 
 ## Known limitations
 

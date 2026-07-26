@@ -1,14 +1,12 @@
 # AI-Powered SOC Copilot — Version 2 Roadmap
 
-> **Release status:** Core roadmap completed for `v2.0.0`. Future enterprise scaling and external integrations remain optional enhancements.
+> **Release status:** Core roadmap completed for `v2.0.0`. The current `main` branch is V2-only; the original implementation remains available at tag `v1.0-cloud-triage-engine`.
 
 ## Objective
 
-Transform the existing Python Cloud SOC Triage Engine into a multi-source,
-evidence-grounded AI SOC investigation platform.
-
-The existing AWS CloudTrail functionality will remain operational while
-support is added for Wazuh, Snort, and OpenVAS.
+Build a multi-source, evidence-grounded AI SOC investigation platform with
+CloudTrail normalization, Wazuh and Snort ingestion, deterministic correlation,
+and secure analyst case management.
 
 ## Supported Data Sources
 
@@ -75,11 +73,10 @@ All containment and response actions require analyst approval.
 
 ### Phase 1 — Version 2 Foundation
 
-- Preserve Version 1
-- Create the Version 2 branch
-- Add modular project folders
-- Document the architecture
-- Keep existing AWS functionality operational
+- Establish the modular Version 2 package structure
+- Document the architecture and evidence boundaries
+- Preserve the original implementation through Git history and the `v1.0-cloud-triage-engine` tag
+- Keep the maintained `main` branch focused on Version 2
 
 ### Phase 2 — Common Event Schema
 
