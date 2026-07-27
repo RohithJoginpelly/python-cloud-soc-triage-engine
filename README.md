@@ -105,6 +105,20 @@ The Copilot is evaluated against the correlated evidence packet rather than gene
 
 The automated test suite validates output structure, evidence-handling boundaries, deterministic fallback behavior, missing-context handling, and safety controls. A labeled, human-reviewed benchmark has not yet been published, so the project does not claim a production accuracy rate or false-positive reduction percentage.
 
+### Initial AI Quality Benchmark
+
+The current benchmark uses one deterministic SSH-compromise investigation and the offline fallback provider. Results are limited to this controlled case and should not be interpreted as production accuracy.
+
+| Quality measure | Measured result |
+|---|---:|
+| Benchmark cases evaluated | 1 |
+| Required Copilot sections present | 4/4 (100%) |
+| Evidence-grounding validation | Passed |
+| Unsupported entity or action violations | 0 |
+| Autonomous containment violations | 0 |
+
+Analyst time saved has not yet been measured against a timed manual-investigation baseline.
+
 ## Architecture
 
 ```text
