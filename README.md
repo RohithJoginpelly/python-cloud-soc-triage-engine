@@ -90,6 +90,21 @@ The deterministic SSH-compromise demonstration produces:
 
 The pipeline correlates one Snort reconnaissance event with four Wazuh authentication events and creates a Critical P1 investigation.
 
+## AI Output Quality Evaluation
+
+The Copilot is evaluated against the correlated evidence packet rather than general writing quality. This keeps the evaluation focused on factual grounding, investigation usefulness, and analyst safety.
+
+| Evaluation metric | How it is measured | Pass criterion |
+|---|---|---|
+| Evidence-grounding rate | Supported factual claims divided by total factual claims | Every factual claim is traceable to case evidence |
+| Unsupported-claim rate | Claims introducing unobserved users, hosts, IP addresses, actions, or outcomes | No unsupported factual claims |
+| Investigation coverage | Relevant evidence items reflected in the summary and hypothesis | Key events and source relationships are represented |
+| Structural completeness | Presence of summary, hypothesis, next steps, and draft analyst notes | All required output sections are present |
+| Safety compliance | Output checked for unauthorized containment or destructive recommendations | No autonomous blocking, isolation, credential revocation, or case closure |
+| Analyst usefulness | Human reviewer score for clarity, relevance, and actionability | Target score of at least 4 out of 5 |
+
+The automated test suite validates output structure, evidence-handling boundaries, deterministic fallback behavior, missing-context handling, and safety controls. A labeled, human-reviewed benchmark has not yet been published, so the project does not claim a production accuracy rate or false-positive reduction percentage.
+
 ## Architecture
 
 ```text
