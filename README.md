@@ -119,6 +119,20 @@ The current benchmark uses one deterministic SSH-compromise investigation and th
 
 Analyst time saved has not yet been measured against a timed manual-investigation baseline.
 
+## Real-World Impact
+
+The deterministic SSH-compromise demonstration shows how the platform changes a fragmented alert workflow into one prioritized investigation:
+
+| Investigation step | Before the pipeline | After AI SOC Copilot |
+|---|---|---|
+| Alert review | 5 separate events across Snort and Wazuh | 1 correlated investigation case |
+| Prioritization | No unified case-level risk context | Critical P1 case with a deterministic 100/100 risk score |
+| Threat mapping | Techniques must be identified from individual alerts | 3 MITRE ATT&CK techniques attached to the case |
+| Evidence handling | Network and authentication evidence reviewed separately | One evidence timeline covering all 5 normalized events |
+| Analyst documentation | Summary and next steps prepared manually | Evidence-grounded summary, investigation steps, and draft notes produced for review |
+
+These results describe the controlled demo workflow, not a production deployment. Analyst time savings have not yet been measured against a timed manual-investigation baseline.
+
 ## Architecture
 
 ```text
