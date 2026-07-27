@@ -75,6 +75,21 @@ Watch the complete AI SOC Copilot V2 demonstration:
 
 The demonstration covers multi-source event correlation, deterministic risk scoring, MITRE ATT&CK mapping, evidence-grounded Copilot assistance, case management, and audit history.
 
+## Pipeline Metrics
+
+The deterministic SSH-compromise demonstration produces:
+
+| Metric | Result |
+|---|---:|
+| Telemetry sources processed | 2 |
+| Security events normalized | 5 |
+| Cross-source findings generated | 1 |
+| SOC cases created | 1 |
+| Risk score | 100/100 |
+| MITRE ATT&CK techniques mapped | 3 |
+
+The pipeline correlates one Snort reconnaissance event with four Wazuh authentication events and creates a Critical P1 investigation.
+
 ## Architecture
 
 ```text
